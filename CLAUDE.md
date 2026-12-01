@@ -1,6 +1,6 @@
 # Augusto Barbearia
 
-Sistema web de agendamento e gestão para a **Augusto Barbearia**, uma barbearia real com três barbeiros. O cliente agenda online (com login Google), e a administração (a equipe da barbearia) cuida da agenda, dos cadastros, da conclusão dos atendimentos com pagamento e do relatório financeiro. O barbeiro **não** é usuário do sistema. Estamos construindo o **MVP**, que será apresentado pronto aos proprietários.
+Sistema web de agendamento e gestão para a **Augusto Barbearia**, uma barbearia real com três barbeiros. O cliente agenda online (com login Google), e a administração (a equipe da barbearia) cuida da agenda, dos cadastros, da conclusão dos atendimentos com pagamento e do relatório financeiro. O barbeiro **não** é usuário do sistema. O **MVP** está concluído e foi apresentado aos proprietários. O sistema não entrou em produção e hoje é mantido como projeto de portfólio.
 
 > O nome é **Augusto Barbearia** (D1). "Augustus" está errado. O repositório se chama `AugustoBarbearia`.
 
@@ -211,7 +211,7 @@ docker compose exec api uv run python -m app.jobs.send_reminders   # roda o job 
 docker compose exec api uv run pytest tests/test_reminders.py
 ```
 
-O comando envia o lembrete (RN-51) dos agendamentos `SCHEDULED` que começam entre 23h e 25h à frente e ainda não têm lembrete para o horário atual, e imprime no log quantos saíram e quantos falharam. É idempotente: rodar de novo, ou duas execuções ao mesmo tempo, não manda um segundo e-mail (a linha do agendamento é travada com `FOR UPDATE SKIP LOCKED`). Agendamento (ou remarcação) feito com menos de 24h de antecedência não recebe lembrete; o lembrete do horário antigo não impede o do novo. Sem `RESEND_API_KEY`, o e-mail aparece no log. A lógica é `send_due_reminders` em `app/modules/notifications/reminders.py`; o job (`app/jobs/send_reminders.py`, `run(session, sender, now)`) recebe o relógio como argumento, e os testes o fixam. O cron de hora em hora na Railway entra na #32. A [spec](docs/specs/notificacoes-email.md) documenta as decisões.
+O comando envia o lembrete (RN-51) dos agendamentos `SCHEDULED` que começam entre 23h e 25h à frente e ainda não têm lembrete para o horário atual, e imprime no log quantos saíram e quantos falharam. É idempotente: rodar de novo, ou duas execuções ao mesmo tempo, não manda um segundo e-mail (a linha do agendamento é travada com `FOR UPDATE SKIP LOCKED`). Agendamento (ou remarcação) feito com menos de 24h de antecedência não recebe lembrete; o lembrete do horário antigo não impede o do novo. Sem `RESEND_API_KEY`, o e-mail aparece no log. A lógica é `send_due_reminders` em `app/modules/notifications/reminders.py`; o job (`app/jobs/send_reminders.py`, `run(session, sender, now)`) recebe o relógio como argumento, e os testes o fixam. O cron de hora em hora faria parte do deploy na Railway (#32), que não foi realizado. A [spec](docs/specs/notificacoes-email.md) documenta as decisões.
 
 ### Agendamento pela administração — S5.05
 
@@ -272,7 +272,7 @@ Com `DEMO_LOGIN_ENABLED=true` (desligado por padrão), `/entrar` mostra "Entrar 
 docker compose run --rm --no-deps -e DATABASE_URL='<DATABASE_PUBLIC_URL do Postgres>' web pnpm auth:migrate
 ```
 
-Depois do aceite dos proprietários, a produção roda na Railway, no plano Hobby pago pela barbearia (ADR 0005), com quatro serviços: `Postgres`, `api` (`/api`, *pre-deploy* `alembic upgrade head`, sem domínio público), `web` (`/web`, domínio gerado) e `jobs` (imagem da API, `python -m app.jobs.send_reminders` no cron `0 * * * *`). A configuração fica **no painel**, não em arquivo: a Railway descontinuou o `railway.json`, e o `.railway/railway.ts` ainda não cobre cron, Dockerfile e *watch paths*. Um merge na `main` implanta só os serviços da pasta alterada. As tabelas do Better Auth são criadas pelo comando acima, com o acesso público do `Postgres` ligado só durante a execução. A [spec](docs/specs/deploy-railway.md) tem o passo a passo da Railway, do Google OAuth e do Resend e os valores de cada variável. Mudou serviço, comando ou variável da Railway? Atualize a spec e `arquitetura.md` no mesmo PR.
+O deploy de produção foi planejado para a Railway (ADR 0005), mas não foi realizado (#32). O plano prevê quatro serviços: `Postgres`, `api` (`/api`, *pre-deploy* `alembic upgrade head`, sem domínio público), `web` (`/web`, domínio gerado) e `jobs` (imagem da API, `python -m app.jobs.send_reminders` no cron `0 * * * *`). A configuração fica **no painel**, não em arquivo: a Railway descontinuou o `railway.json`, e o `.railway/railway.ts` ainda não cobre cron, Dockerfile e *watch paths*. Um merge na `main` implanta só os serviços da pasta alterada. As tabelas do Better Auth são criadas pelo comando acima, com o acesso público do `Postgres` ligado só durante a execução. A [spec](docs/specs/deploy-railway.md) tem o passo a passo da Railway, do Google OAuth e do Resend e os valores de cada variável. Mudou serviço, comando ou variável da Railway? Atualize a spec e `arquitetura.md` no mesmo PR.
 
 ## Mapa da documentação
 

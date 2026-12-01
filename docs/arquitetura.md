@@ -232,9 +232,9 @@ web/
 |---|---|---|
 | Desenvolvimento | `docker compose up` ([0004](decisoes/0004-docker.md)) | Postgres do compose |
 | Demonstração | `scripts/demo.sh up` no notebook do Vitor: `docker-compose.demo.yml`, com as imagens de produção e um link público por túnel ([0010](decisoes/0010-demonstracao-local-com-tunel.md), [spec](specs/demonstracao-local.md)) | Postgres próprio (`augusto_demo`), com dados fictícios |
-| Produção | Push na `main` → deploy na Railway ([0005](decisoes/0005-hospedagem.md)), montado depois do aceite, no plano pago pela barbearia | Postgres da Railway |
+| Produção | Push na `main` → deploy na Railway ([0005](decisoes/0005-hospedagem.md)), planejado, mas não realizado (#32) | Postgres da Railway |
 
-Não há ambiente de homologação no MVP. Até o aceite dos proprietários, o sistema só roda localmente.
+Não há ambiente de homologação no MVP. O sistema roda localmente e na demonstração com túnel (ADR 0010).
 
 ### Serviços na Railway
 
