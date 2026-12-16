@@ -203,4 +203,4 @@ docker-compose*.yml  development and demo
 
 ## License
 
-No license file has been added yet, so all rights are reserved by default. The Augusto Barbearia name and information are published with the owners' permission. Barber photos and all data shown in the screens and videos are fictitious.
+Code under the [MIT License](LICENSE). The Augusto Barbearia name and information are published with the owners' permission. Barber photos and all data shown in the screens and videos are fictitious.
